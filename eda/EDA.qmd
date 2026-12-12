@@ -1,0 +1,261 @@
+---
+title: "Tucson US Monthly Sales: EDA"
+subtitle: "DSML Final Project"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    embed-resources: true
+    fig-width: 8
+    fig-height: 4.5
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| output: false
+library(tidyverse)
+library(corrplot)
+library(car)
+library(scales)
+library(knitr)
+library(forecast)
+theme_set(theme_minimal(base_size = 12))
+```
+
+# Step 1: Read the data
+
+```{r}
+#| label: load-data
+data_path <- "tucson_us_monthly.csv"
+df <- read.csv(data_path)
+df$date <- as.Date(df$date)
+dim(df)
+str(df)
+```
+
+```{r}
+#| label: define-vars
+y_var <- "tucson_sales"
+x_vars <- c("us_industry_sales", "us_lv_production_saar", "us_ip_motor_vehicles",
+            "cpi", "cpi_yoy", "krw_per_usd", "fed_funds_rate", "treasury_10y",
+            "unemployment_rate", "consumer_sentiment", "gas_price")
+
+x_labels <- c(
+  us_industry_sales = "US industry sales",
+  us_lv_production_saar = "LV production (SAAR, mn)",
+  us_ip_motor_vehicles = "Motor vehicle IP index",
+  cpi = "CPI",
+  cpi_yoy = "CPI YoY (%)",
+  krw_per_usd = "KRW per USD",
+  fed_funds_rate = "Fed funds rate (%)",
+  treasury_10y = "10-yr Treasury yield (%)",
+  unemployment_rate = "Unemployment rate (%)",
+  consumer_sentiment = "Consumer sentiment",
+  gas_price = "Gas price (USD/gal)"
+)
+```
+
+# Step 2: Data quality
+
+```{r}
+#| label: quality
+colSums(is.na(df[, c(y_var, x_vars)]))
+expected <- seq(as.Date("2021-01-01"), as.Date("2026-10-01"), by = "month")
+all(expected %in% df$date); any(duplicated(df$date))
+df %>% filter(imputed_2025_10 == 1) %>% select(date, cpi, unemployment_rate)
+```
+
+**Result**: no missing values; the 70 months are continuous with no duplicates. Only CPI and unemployment for 2025-10 are imputed (not published during the government shutdown).
+
+# Step 3: Descriptive statistics
+
+```{r}
+#| label: summary-stats
+df %>%
+  select(all_of(c(y_var, x_vars))) %>%
+  pivot_longer(everything(), names_to = "variable") %>%
+  group_by(variable) %>%
+  summarise(mean = mean(value), sd = sd(value), min = min(value),
+            median = median(value), max = max(value), cv = sd / mean) %>%
+  mutate(variable = factor(variable, levels = c(y_var, x_vars))) %>%
+  arrange(variable) %>%
+  kable(digits = 2)
+```
+
+**Result**: Tucson sells 16,796 units a month on average (SD 3,770), ranging from 7,980 (Jan 2021) to 23,762 (Nov 2025).
+
+# Step 4: Exploring Y
+
+## 4.1 Trend
+
+```{r}
+#| label: y-trend
+ggplot(df, aes(date, tucson_sales)) +
+  geom_line() +
+  geom_smooth(method = "loess", se = FALSE) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Tucson US monthly sales, Jan 2021 to Oct 2026",
+       subtitle = "Blue line: LOESS trend", x = "Month", y = "Units sold")
+
+df %>% group_by(year) %>%
+  summarise(months = n(), total = sum(tucson_sales), monthly_avg = mean(tucson_sales)) %>%
+  kable(digits = 0)
+```
+
+**Result**: a clear upward trend. The monthly average rose from 12,579 in 2021 to 19,519 in 2025, and annual sales grew 55%. 2024 was slightly below 2023, the only down year in the period.
+
+## 4.2 Distribution
+
+```{r}
+#| label: y-dist
+ggplot(df, aes(tucson_sales)) +
+  geom_histogram(bins = 15) +
+  scale_x_continuous(labels = comma) +
+  labs(title = "Distribution of Tucson monthly sales", x = "Monthly units sold", y = "Number of months")
+skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
+skew(df$tucson_sales)
+shapiro.test(df$tucson_sales)
+```
+
+**Result**: roughly symmetric (skewness −0.11, Shapiro-Wilk p = 0.65); no log transform needed.
+
+## 4.3 Seasonality
+
+```{r}
+#| label: y-season
+tucson_ts <- ts(df$tucson_sales, start = c(2021, 1), frequency = 12)
+
+# Sub-series by month: each panel is one calendar month across years; the line is that month's mean
+ggsubseriesplot(tucson_ts) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Tucson sales by calendar month", subtitle = "Horizontal line: mean for that month", x = "Month", y = "Units sold")
+
+# Year-over-year comparison: one line per year
+ggseasonplot(tucson_ts, year.labels = TRUE) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Same month, different years", x = "Month", y = "Units sold", colour = "Year")
+
+summary(aov(tucson_sales ~ factor(month), data = df))
+
+y_stl <- stl(tucson_ts, s.window = "periodic")
+autoplot(y_stl) +
+  labs(title = "STL decomposition of Tucson monthly sales", subtitle = "Top to bottom: data, trend, seasonal, remainder",
+       x = "Year", y = "Units sold")
+round(y_stl$time.series[1:12, "seasonal"])   # seasonal effect by month (Jan to Dec)
+```
+
+**Result**: seasonality is present but only marginally significant (ANOVA p = 0.055). January and February are always low, with seasonal effects of about −4,159 and −2,191 units; March (+2,602), November and December are high. Month dummies are recommended in the model.
+
+## 4.4 Outliers and autocorrelation
+
+```{r}
+#| label: y-outlier-acf
+q <- quantile(df$tucson_sales, c(0.25, 0.75)); iqr <- diff(q)
+df %>% filter(tucson_sales < q[1] - 1.5 * iqr | tucson_sales > q[2] + 1.5 * iqr) %>%
+  select(date, tucson_sales)
+ggAcf(tucson_ts, lag.max = 24) +
+  labs(title = "Autocorrelation of Tucson monthly sales (ACF)", x = "Lag (months)", y = "Autocorrelation")
+```
+
+**Result**: no outliers under the IQR rule. Lag-1 autocorrelation is 0.60, so last month's sales carry a lot of information about this month. Check the regression residuals with Durbin-Watson.
+
+# Step 5: Exploring X
+
+```{r}
+#| label: x-explore
+#| fig-height: 8
+df %>% select(date, all_of(x_vars)) %>%
+  pivot_longer(-date) %>%
+  ggplot(aes(date, value)) + geom_line() +
+  facet_wrap(~ name, scales = "free_y", ncol = 3, labeller = as_labeller(x_labels)) +
+  labs(title = "Candidate X over time", subtitle = "Each panel has its own y-axis", x = "Month", y = "Value (own units)")
+
+df %>% select(all_of(c(y_var, x_vars))) %>%
+  pivot_longer(-all_of(y_var), values_to = "x") %>%
+  ggplot(aes(x, .data[[y_var]])) + geom_point() +
+  geom_smooth(method = "lm", se = FALSE, colour = "red") +
+  geom_smooth(method = "loess", se = FALSE) +
+  scale_y_continuous(labels = comma) +
+  facet_wrap(~ name, scales = "free_x", ncol = 3, labeller = as_labeller(x_labels)) +
+  labs(title = "Tucson monthly sales against each candidate X", subtitle = "Red: linear fit; blue: LOESS",
+       x = "X value (own units)", y = "Tucson monthly sales (units)")
+```
+
+**Result**: CPI, the exchange rate and both interest rates mostly rose over the period, as did Y, so their scatter plots all look positive. Section 6.2 tests this.
+
+# Step 6: Correlation
+
+## 6.1 Raw correlations
+
+```{r}
+#| label: cor-raw
+#| fig-height: 7
+cor_y <- tibble(
+  variable = x_vars,
+  pearson  = sapply(x_vars, function(v) cor(df[[y_var]], df[[v]])),
+  spearman = sapply(x_vars, function(v) cor(df[[y_var]], df[[v]], method = "spearman")),
+  p_value  = sapply(x_vars, function(v) cor.test(df[[y_var]], df[[v]])$p.value)
+) %>% arrange(desc(abs(pearson)))
+kable(cor_y, digits = 3)
+
+corrplot(cor(df[, c(y_var, x_vars)]), method = "color", type = "upper",
+         addCoef.col = "black", number.cex = 0.6, tl.col = "black", tl.cex = 0.7,
+         col = COL2("RdBu", 200), diag = FALSE,
+         title = "Correlation matrix: Tucson sales and candidate X", mar = c(0, 0, 2, 0))
+```
+
+**Result**: the strongest correlations with Y are US industry sales (r = 0.71), CPI (0.70), KRW per USD (0.66), the 10-year Treasury yield (0.66) and the fed funds rate (0.55). Unemployment and gas price are not significant (p > 0.1).
+
+## 6.2 Correlations after removing the time trend
+
+Y and most X trend over time, so raw correlations may only reflect "both went up". Regress Y and each X on time t separately, then correlate the residuals.
+
+```{r}
+#| label: cor-detrended
+df$t <- seq_len(nrow(df))
+detrend <- function(v) resid(lm(df[[v]] ~ df$t))
+cor_dt <- tibble(
+  variable   = x_vars,
+  raw        = sapply(x_vars, function(v) cor(df[[y_var]], df[[v]])),
+  detrended  = sapply(x_vars, function(v) cor(detrend(y_var), detrend(v))),
+  cor_with_t = sapply(x_vars, function(v) cor(df[[v]], df$t))
+) %>% arrange(desc(abs(raw)))
+kable(cor_dt, digits = 3)
+cor(df[[y_var]], df$t)
+```
+
+**Result**: Y correlates 0.70 with time, and CPI 0.98. After removing the trend, only US industry sales keeps a clear correlation (0.71 → 0.67); CPI, the exchange rate, interest rates and consumer sentiment all fall to |r| < 0.15. Their high raw correlations come mainly from the shared time trend. **If the model does not control for the trend, their coefficients may be spurious.**
+
+# Step 7: Multicollinearity
+
+```{r}
+#| label: collinearity
+x_cor <- cor(df[, x_vars]); x_cor[lower.tri(x_cor, diag = TRUE)] <- NA
+as.data.frame(as.table(x_cor)) %>%
+  filter(!is.na(Freq), abs(Freq) > 0.8) %>% arrange(desc(abs(Freq))) %>% kable(digits = 3)
+
+lm_full <- lm(reformulate(x_vars, response = y_var), data = df)
+sort(vif(lm_full), decreasing = TRUE)
+```
+
+**Result**: five X pairs have |r| > 0.8: CPI and the 10-year yield (0.93), CPI and KRW (0.92), the two production variables (0.90), fed funds and the 10-year yield (0.89), KRW and the 10-year yield (0.87). With every X in one model, seven variables have VIF above 10, the highest 64.6 (motor vehicle IP index). Keep one variable per highly correlated group.
+
+# Step 8: Lagged effects
+
+```{r}
+#| label: lag-cor
+map_dfr(x_vars, function(v) map_dfr(0:3, function(k)
+  tibble(variable = v, lag = k,
+         r = cor(df[[y_var]], dplyr::lag(df[[v]], k), use = "complete.obs")))) %>%
+  pivot_wider(names_from = lag, values_from = r, names_prefix = "lag_") %>%
+  kable(digits = 3)
+```
+
+**Result**: production lagged 2–3 months correlates slightly more (0.46–0.48) than the current month (0.42), which supports a lagged production term. US industry sales is high only at lag 0 (0.71) and drops to 0.32 at lag 1. Other variables change little across lags.
