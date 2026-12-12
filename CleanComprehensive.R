@@ -6,21 +6,17 @@ library(tidyverse)
 library(dbplyr)
 library(janitor)
 library(forecast)
-TusconUSMonthly <- read_rds("C:/Rtemp/Clean Hyundai Sheet/TusconUSMonthly.rds")
-glimpse(TusconUSMonthly)
-cor(TusconUSMonthly$Tuscon_Sales, TusconUSMonthly$cpi)
-cor(TusconUSMonthly$Tuscon_Sales, TusconUSMonthly$cpi, method = "spearman")
-cor.test(TusconUSMonthly$Tuscon_Sales, TusconUSMonthly$fed_funds_rate)
+TucsonUSMonthly <- read_rds("C:/Rtemp/Clean Hyundai Sheet/TucsonUS2026Sales.rds")
 
-sig_test2 <- summary(lm(TusconUSMonthly$Tuscon_Sales ~ TusconUSMonthly$cpi + TusconUSMonthly$consumer_sentiment, TusconUSMonthly))
+cor(TucsonUSMonthly$Tucson_Sales, TucsonUSMonthly$cpi)
+cor(TucsonUSMonthly$Tucson_Sales, TucsonUSMonthly$cpi, method = "spearman")
+cor.test(TucsonUSMonthly$Tucson_Sales, TucsonUSMonthly$fed_funds_rate)
+
+sig_test2 <- summary(lm(TucsonUSMonthly$Tucson_Sales ~ TucsonUSMonthly$cpi + TucsonUSMonthly$consumer_sentiment, TucsonUSMonthly))
 sig_test2
 
-
-predictors <- TusconUSMonthly[, c("TusconUSMonthly$cpi", "TusconUSMonthly$fed_funds_rate", "TusconUSMonthly$tuscon_sales")]
-predictors <- TusconUSMonthly[sapply(TusconUSMonthly, is.numeric)]
-
 #testing for seasonality
-Tuscon_ts <- ts(TusconUSMonthly$Tuscon_Sales, start = c(2021, 1), frequency = 12)
-ggseasonplot(Tuscon_ts, year.labels = FALSE) 
-ggsubseriesplot(Tuscon_ts)
-ggAcf(Tuscon_ts, lag.max = 24)
+Tucson_ts <- ts(TucsonUSMonthly$Tucson_Sales, start = c(2021, 1), frequency = 12)
+ggseasonplot(Tucson_ts, year.labels = FALSE) 
+ggsubseriesplot(Tucson_ts)
+ggAcf(Tucson_ts, lag.max = 24)
