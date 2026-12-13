@@ -1,5 +1,9 @@
 # 分析結果導覽 / Results guide
 
+[English version](#english-version) · [繁體中文](#繁體中文版)
+
+## 繁體中文版
+
 **只想了解結果，先看下面三項即可。**
 
 | 要看什麼 | 點這裡 | 如何閱讀 |
@@ -52,3 +56,71 @@ View(read.csv("results/forecasts/LaggedMarketCPI_future.csv"))
 ```
 
 原始計算與 Git 歷史保留，整理只改變檔案位置與相關路徑。
+
+---
+
+## English version
+
+**Start with these three items for a quick overview.**
+
+| What to check | Open this file | How to read it |
+|---|---|---|
+| Performance of all 12 models | [Model comparison table](tables/test_score.csv) | Lower RMSE, MAE and MAPE are better |
+| Which model has the smallest error | [Error comparison chart](figures/model_errors.png) | Shorter bars indicate lower test RMSE |
+| How forecasts compare with actual sales | [Forecast vs. actual sales chart](figures/test_comparison.png) | The black line shows actual sales |
+
+Full details: [download the Chinese HTML report](../Tucson_Model_Report.html) and open it in a browser. The report itself is in Chinese; this guide provides the English overview.
+
+### Main findings
+
+- **Test period, November 2025–October 2026:** multiple regression with lagged CPI had the lowest RMSE, approximately **1,706 vehicles**, and a **MAPE of 5.62%**. MAPE measures average absolute percentage error, not an accuracy rate.
+- **Validation period, January 2024–October 2025:** STL + ETS was selected using validation RMSE. It remains the validation-selected model.
+- Adding CPI improved regression performance in the test period but worsened validation RMSE. Its predictive value was therefore not consistent across periods; this does not establish a causal effect of CPI on sales.
+- Under the current data and settings, random forest did not outperform regression in the test period.
+- All models missed the sharp sales decline in October 2026.
+- Test results had already been inspected before the later model extensions. These comparisons are exploratory; new months are needed for independent verification.
+
+### Five file categories
+
+| Folder | Contents | When to use it |
+|---|---|---|
+| [tables](tables) | Validation, test, fixed-origin and CPI comparisons | Writing the report or preparing slides |
+| [forecasts](forecasts) | Forecast sales for the next 12 months | Checking predicted monthly volumes |
+| [figures](figures) | Comparison charts, forecast charts and original EDA plots | Preparing presentation visuals |
+| [models](models) | Saved RDS models and model details | Loading models in R for further analysis |
+| [diagnostics](diagnostics) | Execution logs, package versions and verification results | Checking reproducibility |
+
+### Useful tables
+
+- [Comparison with and without CPI](tables/CPI_comparison.csv): validation RMSE, test RMSE and test MAPE.
+- [Validation scores](tables/cv_score.csv).
+- [Test scores](tables/test_score.csv): forecasts are updated each month using only earlier observations.
+- [Fixed-origin 12-month scores](tables/fixed_score.csv): all 12 months are forecast at once, without updating with actual sales. This is a different task from monthly updating.
+- [Individual prediction records](tables/details): use these to recompute error metrics.
+
+### Useful forecasts
+
+- [Forecasts from the validation-selected model](forecasts/future_forecast.csv).
+- [Forecasts from regression with CPI](forecasts/LaggedMarketCPI_future.csv).
+
+The forecast origin is **October 2026**, covering **November 2026–October 2027**. For models using external variables, unknown future values are held at their latest observed levels. These are conditional scenarios, not observed sales. The source data do not include actual sales after October 2026.
+
+### View the results in RStudio
+
+Open `HyundaiTusconStudy.Rproj` and run:
+
+```r
+View(read.csv("results/tables/test_score.csv"))
+View(read.csv("results/tables/CPI_comparison.csv"))
+View(read.csv("results/forecasts/LaggedMarketCPI_future.csv"))
+```
+
+To reproduce the full analysis, follow [the setup instructions](../README_FORECAST.md), then run:
+
+```r
+source("run_in_rstudio.R")
+```
+
+The file reorganization preserved the original calculations and Git history. All 12 models were rerun and their predictions were verified against the pre-reorganization results.
+
+[Back to top](#分析結果導覽--results-guide)
