@@ -1,0 +1,3 @@
+EDA executed successfully in RStudio.
+Original file untouched. corrplot library removed in derived copy; plot replaced with base heatmap.
+No changes to statistical calculations. See run_RStudio.log and EDA_plots.pdf.

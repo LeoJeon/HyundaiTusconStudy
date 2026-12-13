@@ -1,0 +1,15 @@
+ETS(A,N,N) 
+
+Call:
+ets(y = na.interp(x), model = etsmodel, allow.multiplicative.trend = allow.multiplicative.trend)
+
+  Smoothing parameters:
+    alpha = 0.3653 
+
+  Initial states:
+    l = 13154.0469 
+
+  sigma:  2052.155
+
+     AIC     AICc      BIC 
+1369.096 1369.460 1375.841 

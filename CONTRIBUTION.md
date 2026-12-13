@@ -1,0 +1,30 @@
+# Forecasting contribution
+
+Contributor: Roger (commit email supplied by contributor: ben118765@gmail.com).
+Base repository: LeoJeon/HyundaiTusconStudy, base revision 43020ce.
+Branch: forecast/roger-model-comparison.
+
+## Work performed
+
+- Added nine forecasting candidates and expanding-window evaluation.
+- Selected the model using 22 validation months before evaluating the final 12 months.
+- Compared one-month forecasts with a separate fixed-origin 12-month scenario.
+- Excluded contemporaneous target-derived market shares and unknown current-month external variables.
+- Executed the original EDA calculations, using a plot-only compatibility replacement for corrplot.
+- Added reproducible R scripts, metrics, raw predictions, charts and a Chinese HTML report.
+
+## Evidence
+
+Open `HyundaiTusconStudy.Rproj` in RStudio and run:
+
+```r
+source("run_in_rstudio.R")
+```
+
+`results/run_RStudio.log` records the real start/completion times, working directory and `RSTUDIO=1` context. `results/sessionInfo.txt` records the actual R environment. Prediction-level CSV files allow recomputing every reported error metric. Source checksums identify the input files.
+
+The source and execution results are committed as separate changes because they represent implementation and actual execution. Dates are the actual dates of this work.
+
+## AI assistance
+
+This extension was developed with ChatGPT/Codex assistance and executed in the contributor's RStudio at their request. The original team's EDA and source data retain their existing Git attribution. This document does not claim independent authorship of AI-assisted code or guarantee conformance with course-specific AI rules.

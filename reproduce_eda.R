@@ -19,5 +19,5 @@ setwd('..')
 dev.off()
 writeLines(c('EDA executed successfully.',
  'Original file untouched. corrplot library removed in derived copy; plot replaced with base heatmap.',
- 'No changes to statistical calculations. See EDA_execution.log and EDA_plots.pdf.'),
+ 'No changes to statistical calculations. See run_RStudio.log (when using run_in_rstudio.R) and EDA_plots.pdf.'),
  'results/EDA_reproduction_notes.txt')
