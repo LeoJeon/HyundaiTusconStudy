@@ -4,6 +4,8 @@ if(length(script)) setwd(dirname(normalizePath(script)))
 cv<-read.csv('results/cv_score.csv'); te<-read.csv('results/test_score.csv')
 fx<-read.csv('results/fixed_score.csv'); future<-read.csv('results/future_forecast.csv')
 w<-readLines('results/selected_model.txt')
+cpi_comparison <- merge(cv[cv$model %in% c('LaggedMarket','RandomForest','LaggedMarketCPI','RandomForestCPI'),c('model','RMSE')],te[te$model %in% c('LaggedMarket','RandomForest','LaggedMarketCPI','RandomForestCPI'),c('model','RMSE','MAPE')],by='model',suffixes=c('_validation','_test'))
+write.csv(cpi_comparison,'results/CPI_comparison.csv',row.names=FALSE)
 ws<-te[te$model==w,]; bs<-te[te$model=='SeasonalNaive',]
 improvement<-100*(1-ws$RMSE/bs$RMSE)
 table_html<-function(d){
