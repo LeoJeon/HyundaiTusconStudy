@@ -47,3 +47,7 @@ RandomForest uses the same six predictors as LaggedMarket: trend, calendar month
 Multi-step forecasts recursively use predicted sales; unknown external values stay at their last observed levels. The refitted forest and its 12-month forecasts are saved separately in results/. No prediction intervals are claimed for the forest.
 
 The original nine-model test results were already inspected before this extension, so the new comparison is exploratory reuse of the test period, not an untouched confirmatory holdout. Extra months are needed for independent verification.
+
+## CPI extension
+
+Added LaggedMarketCPI and RandomForestCPI, for 12 total candidates. Each adds only CPI level lagged two months to its matching model, preserving all other settings and evaluation dates. Future unknown CPI is held at the latest observed value, as with other external variables. CPI is not contemporaneous with the target and is not interpreted causally. Collinearity with trend, publication revisions, imputation and reuse of the already-inspected test period remain limitations. The forecast starts at October 2026; these are conditional forecasts, not current actuals.

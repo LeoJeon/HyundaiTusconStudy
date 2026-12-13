@@ -15,7 +15,7 @@ stopifnot(nrow(df)==70, !anyNA(df), !anyDuplicated(df$date),
           identical(df$date, seq(as.Date('2021-01-01'), by='month', length.out=70)))
 df$t <- seq_len(nrow(df))
 models <- c('Naive','SeasonalNaive','Drift','ETS','AutoARIMA','TrendSeason',
-            'STL_ETS','SalesLags','LaggedMarket','RandomForest')
+            'STL_ETS','SalesLags','LaggedMarket','RandomForest','LaggedMarketCPI','RandomForestCPI')
 warnings_log <- character()
 predict_model <- function(name, train, h=1) {
   y <- ts(train$tucson_sales, start=c(2021,1), frequency=12)
@@ -34,10 +34,12 @@ predict_model <- function(name, train, h=1) {
   dat$lag12 <- c(rep(NA,12),head(dat$tucson_sales,-12))
   dat$market2 <- c(NA,NA,head(dat$us_industry_sales,-2))/1e6
   dat$prod2 <- c(NA,NA,head(dat$us_lv_production_saar,-2))
+  dat$cpi2 <- c(NA,NA,head(dat$cpi,-2))
   dat$month <- factor(dat$month,levels=1:12)
   f <- if(name=='SalesLags') tucson_sales~t+month+lag1+lag12 else
     tucson_sales~t+month+lag1+lag12+market2+prod2
-  if(name=='RandomForest') {
+  if(name %in% c('LaggedMarketCPI','RandomForestCPI')) f <- update(f, .~.+cpi2)
+  if(name %in% c('RandomForest','RandomForestCPI')) {
     # Same six predictors as LaggedMarket; no target-derived shares or current-month X.
     # Settings fixed before this extension's run, without test-based tuning.
     # Per-window seed also makes results independent of model evaluation order.
@@ -51,12 +53,13 @@ predict_model <- function(name, train, h=1) {
   # For multi-step market scenarios only, unknown market/production stay at last observation.
   market <- c(train$us_industry_sales,rep(tail(train$us_industry_sales,1),h))
   prod <- c(train$us_lv_production_saar,rep(tail(train$us_lv_production_saar,1),h))
+  cpi <- c(train$cpi,rep(tail(train$cpi,1),h))
   future_dates <- seq(tail(train$date,1),by='month',length.out=h+1)[-1]
   pred <- numeric(h)
   for(k in seq_len(h)) {
     i <- n+k
     nd <- data.frame(t=i,month=factor(as.integer(format(future_dates[k],'%m')),levels=1:12),
-             lag1=ext_y[i-1],lag12=ext_y[i-12],market2=market[i-2]/1e6,prod2=prod[i-2])
+             lag1=ext_y[i-1],lag12=ext_y[i-12],market2=market[i-2]/1e6,prod2=prod[i-2],cpi2=cpi[i-2])
     pred[k] <- as.numeric(predict(fit,nd))
     ext_y <- c(ext_y,pred[k])
   }
@@ -123,6 +126,12 @@ saveRDS(rf_fit$model,'results/random_forest_model.rds')
 write.csv(data.frame(date=future$date,prediction=as.numeric(rf_fit$mean)),
           'results/random_forest_future.csv',row.names=FALSE)
 capture.output(rf_fit$model,file='results/random_forest_details.txt')
+for(m in c('LaggedMarketCPI','RandomForestCPI')) {
+  cf <- safe_predict(m,df,12)
+  saveRDS(cf$model,paste0('results/',m,'_model.rds'))
+  write.csv(data.frame(date=future$date,prediction=as.numeric(cf$mean)),
+            paste0('results/',m,'_future.csv'),row.names=FALSE)
+}
 writeLines(unique(warnings_log),'results/warnings.txt')
 capture.output(sessionInfo(),file='results/sessionInfo.txt')
 capture.output(final_fit$model,file='results/model_details.txt')

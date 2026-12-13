@@ -6,7 +6,7 @@ local({
   for(phase in names(sizes)) {
     p <- read.csv(paste0('results/',phase,'.csv'))
     s <- read.csv(paste0('results/',phase,'_score.csv'))
-    stopifnot(nrow(p)==sizes[[phase]]*10L, length(unique(p$model))==10L,
+    stopifnot(nrow(p)==sizes[[phase]]*12L, length(unique(p$model))==12L,
               all(table(p$model)==sizes[[phase]]), !anyDuplicated(p[c('model','date')]),
               all(is.finite(p$prediction)),
               all(p$actual==raw$tucson_sales[match(p$date,raw$date)]))
@@ -16,13 +16,13 @@ local({
       reported <- unlist(s[s$model==m,c('RMSE','MAE','MAPE','Bias')],use.names=FALSE)
       stopifnot(max(abs(expected-reported))<1e-7)
     }
-    # Regression check: all predictions of the original nine models must remain unchanged.
-    old <- read.csv(text=system2('git',c('show',paste0('bce45dc:results/',phase,'.csv')),
+    # Regression check: all predictions of the original ten models must remain unchanged.
+    old <- read.csv(text=system2('git',c('show',paste0('4cb87ff:results/',phase,'.csv')),
                                 stdout=TRUE))
     joined <- merge(old,p,by=c('model','date'),suffixes=c('_old','_new'))
     stopifnot(nrow(joined)==nrow(old),
               max(abs(joined$prediction_old-joined$prediction_new))<1e-7)
-    notes <- c(notes,paste('PASS:',phase,'counts, dates, finite values, metric recomputation, original-nine predictions unchanged.'))
+    notes <- c(notes,paste('PASS:',phase,'counts, dates, finite values, metric recomputation, original-ten predictions unchanged.'))
   }
   cv <- read.csv('results/cv.csv'); te <- read.csv('results/test.csv')
   stopifnot(max(cv$date)<min(te$date),all(cv$origin<cv$date),all(te$origin<te$date))

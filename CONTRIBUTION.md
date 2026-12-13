@@ -32,3 +32,7 @@ This extension was developed with ChatGPT/Codex assistance and executed in the c
 ## Random forest extension
 
 Added RandomForest as a tenth model using the same historical features as LaggedMarket. Fixed small-sample settings before the run; retained the same chronological validation/test periods. Executed in RStudio and updated the comparison report. See Git history for actual implementation and execution commits. The already-inspected test period is explicitly treated as exploratory for this extension.
+
+## CPI extension
+
+Added LaggedMarketCPI and RandomForestCPI, for 12 total candidates. Each adds only CPI level lagged two months to its matching model, preserving all other settings and evaluation dates. Future unknown CPI is held at the latest observed value, as with other external variables. CPI is not contemporaneous with the target and is not interpreted causally. Collinearity with trend, publication revisions, imputation and reuse of the already-inspected test period remain limitations. The forecast starts at October 2026; these are conditional forecasts, not current actuals.
