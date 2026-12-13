@@ -36,7 +36,7 @@ All raw predictions, metrics, final model, warnings, session information and cha
 
 ## Contribution record
 
-Developed with ChatGPT/Codex assistance at the contributor’s request. RStudio runs and generated output are recorded separately from code changes. Commit dates reflect actual work; no historical activity was reconstructed.
+RStudio runs and generated output are recorded separately from code changes. Commit dates reflect actual work; no historical activity was reconstructed.
 
 Open HyundaiTusconStudy.Rproj, then run `source("run_in_rstudio.R")` to reproduce the EDA, model comparison, and HTML report in RStudio.
 

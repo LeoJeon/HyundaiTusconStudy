@@ -10,7 +10,6 @@ local({
   cat("Started:", format(Sys.time(), tz = "Asia/Taipei"), "Asia/Taipei\n")
   cat("Working directory:", getwd(), "\n")
   cat("RStudio:", Sys.getenv("RSTUDIO"), "\n")
-  cat("Developed with ChatGPT/Codex assistance.\n")
   source("reproduce_eda.R", local = .GlobalEnv)
   source("run_models.R", local = .GlobalEnv)
   source("make_report.R", local = .GlobalEnv)

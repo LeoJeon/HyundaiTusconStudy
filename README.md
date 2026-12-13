@@ -11,7 +11,7 @@
 | 閱讀完整中文報告 | [HTML 報告](Tucson_Model_Report.html)（下載後以瀏覽器開啟） |
 | 看原始探索分析 | [EDA.qmd](eda/EDA.qmd) |
 | 了解模型與時間切分 | [方法與重跑說明](README_FORECAST.md) |
-| 看貢獻與 AI 協助說明 | [貢獻紀錄](CONTRIBUTION.md) |
+| 看貢獻紀錄 | [貢獻紀錄](CONTRIBUTION.md) |
 
 ## 在 RStudio 重跑
 

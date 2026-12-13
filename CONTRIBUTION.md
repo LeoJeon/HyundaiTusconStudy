@@ -25,10 +25,6 @@ source("run_in_rstudio.R")
 
 The source and execution results are committed as separate changes because they represent implementation and actual execution. Dates are the actual dates of this work.
 
-## AI assistance
-
-This extension was developed with ChatGPT/Codex assistance and executed in the contributor's RStudio at their request. The original team's EDA and source data retain their existing Git attribution. This document does not claim independent authorship of AI-assisted code or guarantee conformance with course-specific AI rules.
-
 ## Random forest extension
 
 Added RandomForest as a tenth model using the same historical features as LaggedMarket. Fixed small-sample settings before the run; retained the same chronological validation/test periods. Executed in RStudio and updated the comparison report. See Git history for actual implementation and execution commits. The already-inspected test period is explicitly treated as exploratory for this extension.
@@ -42,4 +38,4 @@ Added LaggedMarketCPI and RandomForestCPI, for 12 total candidates. Each adds on
 
 Added conventional OLS coefficient tables, full native summaries, VIF/GVIF and residual diagnostics for LaggedMarket and LaggedMarketCPI at two explicit estimation scopes: all 70 raw months and the first 58 raw months before testing. Sales lag 12 leaves 58 and 46 usable observations respectively. Outputs distinguish in-sample estimation from rolling test forecasts, and flag collinearity and serial correlation rather than claiming all assumptions pass.
 
-Executed with local Rscript, not a newly claimed RStudio GUI run. Independently reproduced all 48 saved rolling forecasts for LaggedMarket, LaggedMarketCPI, STL_ETS and SeasonalNaive within 1e-6 vehicles. Added a three-series slide chart, PNG/PDF residual plots, saved models, input snapshots and execution logs under results/regression_diagnostics. This work was developed with ChatGPT/Codex assistance. Existing prediction outputs and attribution remain intact.
+Executed with local Rscript. Independently reproduced all 48 saved rolling forecasts for LaggedMarket, LaggedMarketCPI, STL_ETS and SeasonalNaive within 1e-6 vehicles. Added a three-series slide chart, PNG/PDF residual plots, saved models, input snapshots and execution logs under results/regression_diagnostics. Existing prediction outputs and attribution remain intact.

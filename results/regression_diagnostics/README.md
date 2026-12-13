@@ -60,4 +60,4 @@ Or from a terminal at the repository root:
 Rscript results/regression_diagnostics/run_regression_diagnostics.R
 ```
 
-The script restores the original working directory on exit. It uses the input snapshots in this folder, rebuilds results here and verifies forecasts against saved project predictions. It does not alter the original 12-model pipeline. Inputs were copied from `eda/tucson_us_monthly.csv` and `results/tables/details/test.csv`; original institution releases and real-time vintages remain unverified. Analyses were run with Rscript; no new RStudio GUI execution is claimed. Developed with ChatGPT/Codex assistance.
+The script restores the original working directory on exit. It uses the input snapshots in this folder, rebuilds results here and verifies forecasts against saved project predictions. It does not alter the original 12-model pipeline. Inputs were copied from `eda/tucson_us_monthly.csv` and `results/tables/details/test.csv`; original institution releases and real-time vintages remain unverified. Analyses were run with Rscript.

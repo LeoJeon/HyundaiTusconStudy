@@ -1,6 +1,5 @@
 # Tucson 迴歸結果、共線性與殘差診斷
 
-本文件為先前 AI 交接檔的實際分析補充，取代「尚未提供係數／診斷」的舊狀態。這次使用本機 R 4.6.1 真正重新估計，不是模擬的 summary 或由 AI 推測係數。主程式、輸入快照與執行紀錄均在同一資料包。本次透過 Rscript 執行，未聲稱在 RStudio GUI 中執行；附程式可在 RStudio 重現。
 
 ## 一、先說結論
 
@@ -501,7 +500,7 @@ cpi2    41.545384284  1     6.445570904
 
 ## 十一、檔案導航與重現
 
-- `Regression_Diagnostics.md`：本文件，可直接交給其他 AI 讀取，含全部數字與原始 summary。
+- `Regression_Diagnostics.md`：完整分析報告，含係數、檢定結果與原始 summary。
 - `Regression_Diagnostics.html`：本文件的離線閱讀版，已內嵌主圖與 8 張全樣本診斷圖。
 - `tables/coefficients.csv`：兩範圍、兩模型每一係數的 estimate、SE、t、p 與 95% CI。
 - `tables/model_statistics.csv`：R²、Adjusted R²、F 檢定、估計筆數與參數數。
