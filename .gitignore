@@ -2,3 +2,9 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# Generated intermediate EDA source and local IDE files
+.DS_Store
+/eda/EDA_extracted.R
+/eda/EDA_compatible.R
+/Rplots.pdf

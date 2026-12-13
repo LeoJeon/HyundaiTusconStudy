@@ -1,0 +1,38 @@
+# Forecasting contribution
+
+Contributor: Roger (commit email supplied by contributor: ben118765@gmail.com).
+Base repository: LeoJeon/HyundaiTusconStudy, base revision 43020ce.
+Branch: forecast/roger-model-comparison.
+
+## Work performed
+
+- Added nine forecasting candidates and expanding-window evaluation.
+- Selected the model using 22 validation months before evaluating the final 12 months.
+- Compared one-month forecasts with a separate fixed-origin 12-month scenario.
+- Excluded contemporaneous target-derived market shares and unknown current-month external variables.
+- Executed the original EDA calculations, using a plot-only compatibility replacement for corrplot.
+- Added reproducible R scripts, metrics, raw predictions, charts and a Chinese HTML report.
+
+## Evidence
+
+Open `HyundaiTusconStudy.Rproj` in RStudio and run:
+
+```r
+source("run_in_rstudio.R")
+```
+
+`results/run_RStudio.log` records the real start/completion times, working directory and `RSTUDIO=1` context. `results/sessionInfo.txt` records the actual R environment. Prediction-level CSV files allow recomputing every reported error metric. Source checksums identify the input files.
+
+The source and execution results are committed as separate changes because they represent implementation and actual execution. Dates are the actual dates of this work.
+
+## AI assistance
+
+This extension was developed with ChatGPT/Codex assistance and executed in the contributor's RStudio at their request. The original team's EDA and source data retain their existing Git attribution. This document does not claim independent authorship of AI-assisted code or guarantee conformance with course-specific AI rules.
+
+## Random forest extension
+
+Added RandomForest as a tenth model using the same historical features as LaggedMarket. Fixed small-sample settings before the run; retained the same chronological validation/test periods. Executed in RStudio and updated the comparison report. See Git history for actual implementation and execution commits. The already-inspected test period is explicitly treated as exploratory for this extension.
+
+## CPI extension
+
+Added LaggedMarketCPI and RandomForestCPI, for 12 total candidates. Each adds only CPI level lagged two months to its matching model, preserving all other settings and evaluation dates. Future unknown CPI is held at the latest observed value, as with other external variables. CPI is not contemporaneous with the target and is not interpreted causally. Collinearity with trend, publication revisions, imputation and reuse of the already-inspected test period remain limitations. The forecast starts at October 2026; these are conditional forecasts, not current actuals.

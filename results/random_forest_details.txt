@@ -1,0 +1,9 @@
+
+Call:
+ randomForest(formula = f, data = dat[complete.cases(dat[, all.vars(f)]),      ], ntree = 500, mtry = 2, nodesize = 5, maxnodes = 8) 
+               Type of random forest: regression
+                     Number of trees: 500
+No. of variables tried at each split: 2
+
+          Mean of squared residuals: 6183756
+                    % Var explained: 40.04
