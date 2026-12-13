@@ -1,0 +1,118 @@
+Started: 2026-12-13 23:33:11 Asia/Taipei
+RStudio context:  ; R: R version 4.6.1 (2026-06-24)
+Verified forecast reproduction: LaggedMarket max absolute difference: 4.729372449e-11
+Verified forecast reproduction: LaggedMarketCPI max absolute difference: 4.91127139e-11
+Verified forecast reproduction: STL_ETS max absolute difference: 4.729372449e-11
+Verified forecast reproduction: SeasonalNaive max absolute difference: 0
+
+Full fit statistics:
+                 scope           model raw_rows  n parameters df_residual
+value      final_all70    LaggedMarket       70 58         17          41
+value1     final_all70 LaggedMarketCPI       70 58         18          40
+value2 pretest_first58    LaggedMarket       58 46         17          29
+value3 pretest_first58 LaggedMarketCPI       58 46         18          28
+          r_squared adjusted_r_squared residual_std_error F_statistic F_df1
+value  0.7556765754       0.6603308488        1887.994239 7.925647031    16
+value1 0.7607104212       0.6590123502        1891.655017 7.480087024    17
+value2 0.6923753364       0.5226513841        2036.622255 4.079420299    16
+value3 0.6944353149       0.5089138989        2065.720087 3.743154456    17
+       F_df2       F_p_value
+value     41 4.575669385e-08
+value1    40 9.194836170e-08
+value2    29 5.024624621e-04
+value3    28 9.896154169e-04
+                                                                formula
+value         tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2
+value1 tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2 + cpi2
+value2        tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2
+value3 tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2 + cpi2
+
+Tests:
+              scope           model                                test
+1       final_all70    LaggedMarket             Breusch-Godfrey order 1
+2       final_all70    LaggedMarket             Breusch-Godfrey order 6
+3       final_all70    LaggedMarket                     Ljung-Box lag 6
+4       final_all70    LaggedMarket                    Ljung-Box lag 12
+BP      final_all70    LaggedMarket Studentized Breusch-Pagan (Koenker)
+11      final_all70    LaggedMarket                        Shapiro-Wilk
+12      final_all70    LaggedMarket        Durbin-Watson statistic only
+13      final_all70 LaggedMarketCPI             Breusch-Godfrey order 1
+21      final_all70 LaggedMarketCPI             Breusch-Godfrey order 6
+31      final_all70 LaggedMarketCPI                     Ljung-Box lag 6
+41      final_all70 LaggedMarketCPI                    Ljung-Box lag 12
+BP1     final_all70 LaggedMarketCPI Studentized Breusch-Pagan (Koenker)
+111     final_all70 LaggedMarketCPI                        Shapiro-Wilk
+121     final_all70 LaggedMarketCPI        Durbin-Watson statistic only
+14  pretest_first58    LaggedMarket             Breusch-Godfrey order 1
+22  pretest_first58    LaggedMarket             Breusch-Godfrey order 6
+32  pretest_first58    LaggedMarket                     Ljung-Box lag 6
+42  pretest_first58    LaggedMarket                    Ljung-Box lag 12
+BP2 pretest_first58    LaggedMarket Studentized Breusch-Pagan (Koenker)
+112 pretest_first58    LaggedMarket                        Shapiro-Wilk
+122 pretest_first58    LaggedMarket        Durbin-Watson statistic only
+15  pretest_first58 LaggedMarketCPI             Breusch-Godfrey order 1
+23  pretest_first58 LaggedMarketCPI             Breusch-Godfrey order 6
+33  pretest_first58 LaggedMarketCPI                     Ljung-Box lag 6
+43  pretest_first58 LaggedMarketCPI                    Ljung-Box lag 12
+BP3 pretest_first58 LaggedMarketCPI Studentized Breusch-Pagan (Koenker)
+113 pretest_first58 LaggedMarketCPI                        Shapiro-Wilk
+123 pretest_first58 LaggedMarketCPI        Durbin-Watson statistic only
+        statistic   df        p_value
+1    7.4492203677    1 0.006346393252
+2   13.2808020347    6 0.038787289371
+3    7.3580833041    6 0.288997041301
+4   18.6190233640   12 0.098146742296
+BP  19.7657830925   16 0.230955439037
+11   0.9839072132 <NA> 0.635391520048
+12   1.6797754323 <NA>             NA
+13   7.1546151654    1 0.007477133615
+21  13.9328138693    6 0.030395740976
+31   8.8674398830    6 0.181171557020
+41  19.3908933526   12 0.079521638884
+BP1 24.5789854206   17 0.104537749529
+111  0.9866767851 <NA> 0.774111618684
+121  1.6798442768 <NA>             NA
+14   3.1827245142    1 0.074420544970
+22   9.5877833633    6 0.143119360957
+32   6.6671238466    6 0.352730854519
+42  17.2917363514   12 0.138948785462
+BP2 17.1684168421   16 0.374780715394
+112  0.9755008066 <NA> 0.435712182926
+122  1.7195882917 <NA>             NA
+15   4.1358696954    1 0.041983489112
+23  11.2831012708    6 0.080011128697
+33   7.5548012489    6 0.272566424374
+43  17.4547513825   12 0.133276831137
+BP3 20.6040359803   17 0.244504187758
+113  0.9836632663 <NA> 0.757438627976
+123  1.7171389880 <NA>             NA
+                                                                                       note
+1   LM test for serial correlation allowing lagged dependent variables; asymptotic p-value.
+2              Exploratory asymptotic test; limited sample and residual degrees of freedom.
+3      Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+4      Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+BP                      Variance regressors are all original RHS terms; asymptotic p-value.
+11     Normality check on fitted residuals; interpret jointly with Q-Q plot and dependence.
+12  No conventional DW p-value: model contains lagged dependent variables. Prefer BG tests.
+13  LM test for serial correlation allowing lagged dependent variables; asymptotic p-value.
+21             Exploratory asymptotic test; limited sample and residual degrees of freedom.
+31     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+41     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+BP1                     Variance regressors are all original RHS terms; asymptotic p-value.
+111    Normality check on fitted residuals; interpret jointly with Q-Q plot and dependence.
+121 No conventional DW p-value: model contains lagged dependent variables. Prefer BG tests.
+14  LM test for serial correlation allowing lagged dependent variables; asymptotic p-value.
+22             Exploratory asymptotic test; limited sample and residual degrees of freedom.
+32     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+42     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+BP2                     Variance regressors are all original RHS terms; asymptotic p-value.
+112    Normality check on fitted residuals; interpret jointly with Q-Q plot and dependence.
+122 No conventional DW p-value: model contains lagged dependent variables. Prefer BG tests.
+15  LM test for serial correlation allowing lagged dependent variables; asymptotic p-value.
+23             Exploratory asymptotic test; limited sample and residual degrees of freedom.
+33     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+43     Nominal residual check only: fitdf=0 does not correct for fitted dynamic regression.
+BP3                     Variance regressors are all original RHS terms; asymptotic p-value.
+113    Normality check on fitted residuals; interpret jointly with Q-Q plot and dependence.
+123 No conventional DW p-value: model contains lagged dependent variables. Prefer BG tests.
+Completed: 2026-12-13 23:33:14 Asia/Taipei

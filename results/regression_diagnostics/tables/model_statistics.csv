@@ -1,0 +1,5 @@
+"scope","model","raw_rows","n","parameters","df_residual","r_squared","adjusted_r_squared","residual_std_error","F_statistic","F_df1","F_df2","F_p_value","formula"
+"final_all70","LaggedMarket",70,58,17,41,0.755676575427052,0.660330848764438,1887.99423918989,7.92564703084234,16,41,4.57566938539201e-08,"tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2"
+"final_all70","LaggedMarketCPI",70,58,18,40,0.760710421185082,0.659012350188741,1891.65501715346,7.48008702360202,17,40,9.1948361704107e-08,"tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2 + cpi2"
+"pretest_first58","LaggedMarket",58,46,17,29,0.692375336412262,0.522651384087992,2036.62225456952,4.07942029943676,16,29,0.00050246246212096,"tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2"
+"pretest_first58","LaggedMarketCPI",58,46,18,28,0.694435314858885,0.508913898880351,2065.72008714884,3.74315445575962,17,28,0.000989615416944501,"tucson_sales ~ t + month + lag1 + lag12 + market2 + prod2 + cpi2"

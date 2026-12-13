@@ -36,3 +36,10 @@ Added RandomForest as a tenth model using the same historical features as Lagged
 ## CPI extension
 
 Added LaggedMarketCPI and RandomForestCPI, for 12 total candidates. Each adds only CPI level lagged two months to its matching model, preserving all other settings and evaluation dates. Future unknown CPI is held at the latest observed value, as with other external variables. CPI is not contemporaneous with the target and is not interpreted causally. Collinearity with trend, publication revisions, imputation and reuse of the already-inspected test period remain limitations. The forecast starts at October 2026; these are conditional forecasts, not current actuals.
+
+
+## Regression diagnostics extension
+
+Added conventional OLS coefficient tables, full native summaries, VIF/GVIF and residual diagnostics for LaggedMarket and LaggedMarketCPI at two explicit estimation scopes: all 70 raw months and the first 58 raw months before testing. Sales lag 12 leaves 58 and 46 usable observations respectively. Outputs distinguish in-sample estimation from rolling test forecasts, and flag collinearity and serial correlation rather than claiming all assumptions pass.
+
+Executed with local Rscript, not a newly claimed RStudio GUI run. Independently reproduced all 48 saved rolling forecasts for LaggedMarket, LaggedMarketCPI, STL_ETS and SeasonalNaive within 1e-6 vehicles. Added a three-series slide chart, PNG/PDF residual plots, saved models, input snapshots and execution logs under results/regression_diagnostics. This work was developed with ChatGPT/Codex assistance. Existing prediction outputs and attribution remain intact.

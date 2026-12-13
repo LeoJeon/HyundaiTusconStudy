@@ -12,6 +12,8 @@
 | 哪個模型誤差最小 | [誤差比較圖](figures/model_errors.png) | 長條越短越好 |
 | 預測是否貼近實際 | [預測與實際銷量圖](figures/test_comparison.png) | 黑線為實際銷量 |
 
+**新增迴歸診斷：** [係數、VIF、殘差檢定與解讀](regression_diagnostics/README.md) · [三線簡報圖](regression_diagnostics/figures/test_forecast_three_lines.png) · [逐月預測 CSV](regression_diagnostics/tables/test_actual_predictions_2025-11_2026-10.csv)
+
 完整說明：[下載中文 HTML 報告](../Tucson_Model_Report.html)；下載後以瀏覽器開啟。
 
 ## 重點結果
@@ -68,6 +70,8 @@ View(read.csv("results/forecasts/LaggedMarketCPI_future.csv"))
 | Performance of all 12 models | [Model comparison table](tables/test_score.csv) | Lower RMSE, MAE and MAPE are better |
 | Which model has the smallest error | [Error comparison chart](figures/model_errors.png) | Shorter bars indicate lower test RMSE |
 | How forecasts compare with actual sales | [Forecast vs. actual sales chart](figures/test_comparison.png) | The black line shows actual sales |
+
+**New regression diagnostics:** [coefficients, VIF and residual checks](regression_diagnostics/README.md) · [three-line slide chart](regression_diagnostics/figures/test_forecast_three_lines.png) · [monthly forecast CSV](regression_diagnostics/tables/test_actual_predictions_2025-11_2026-10.csv)
 
 Full details: [download the Chinese HTML report](../Tucson_Model_Report.html) and open it in a browser. The report itself is in Chinese; this guide provides the English overview.
 

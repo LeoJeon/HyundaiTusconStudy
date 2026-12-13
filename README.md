@@ -7,6 +7,7 @@
 | 目的 | 入口 |
 |---|---|
 | 看結果、圖表與 CPI 比較 | **[分析結果導覽](results/README.md)** |
+| 看迴歸係數、VIF 與殘差診斷 | [新診斷與簡報三線圖](results/regression_diagnostics/README.md) |
 | 閱讀完整中文報告 | [HTML 報告](Tucson_Model_Report.html)（下載後以瀏覽器開啟） |
 | 看原始探索分析 | [EDA.qmd](eda/EDA.qmd) |
 | 了解模型與時間切分 | [方法與重跑說明](README_FORECAST.md) |
