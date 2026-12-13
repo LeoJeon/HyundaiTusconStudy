@@ -1,11 +1,13 @@
 args <- commandArgs(trailingOnly=FALSE)
 script <- sub('^--file=', '', args[grepl('^--file=', args)])
 if(length(script)) setwd(dirname(normalizePath(script)))
-cv<-read.csv('results/cv_score.csv'); te<-read.csv('results/test_score.csv')
-fx<-read.csv('results/fixed_score.csv'); future<-read.csv('results/future_forecast.csv')
-w<-readLines('results/selected_model.txt')
+for (d in c('tables/details','forecasts','figures','models','diagnostics'))
+  dir.create(file.path('results',d), recursive=TRUE, showWarnings=FALSE)
+cv<-read.csv('results/tables/cv_score.csv'); te<-read.csv('results/tables/test_score.csv')
+fx<-read.csv('results/tables/fixed_score.csv'); future<-read.csv('results/forecasts/future_forecast.csv')
+w<-readLines('results/models/selected_model.txt')
 cpi_comparison <- merge(cv[cv$model %in% c('LaggedMarket','RandomForest','LaggedMarketCPI','RandomForestCPI'),c('model','RMSE')],te[te$model %in% c('LaggedMarket','RandomForest','LaggedMarketCPI','RandomForestCPI'),c('model','RMSE','MAPE')],by='model',suffixes=c('_validation','_test'))
-write.csv(cpi_comparison,'results/CPI_comparison.csv',row.names=FALSE)
+write.csv(cpi_comparison,'results/tables/CPI_comparison.csv',row.names=FALSE)
 ws<-te[te$model==w,]; bs<-te[te$model=='SeasonalNaive',]
 improvement<-100*(1-ws$RMSE/bs$RMSE)
 table_html<-function(d){
@@ -29,7 +31,7 @@ Description=c('下月等於本月','下月等於去年同月','依歷史平均�
 '<h2>4. 驗證期：用於選模</h2>',table_html(cv),
 '<h2>5. 測試期：每月更新，預測下個月</h2>',table_html(te),
 sprintf('<p>驗證期預先選定：<strong>%s</strong>。測試期事後 RMSE 最低：<strong>%s</strong>。若兩者不同，保留原本選擇，避免用測試集反覆選模。這個小測試期只能提供初步證據。</p>',w,te$model[1]),
-img('results/model_errors.png'),img('results/test_comparison.png'),
+img('results/figures/model_errors.png'),img('results/figures/test_comparison.png'),
 '<h3>隨機森林與原模型的直接比較</h3>',
 table_html(te[te$model %in% c('RandomForest','LaggedMarket','STL_ETS','SeasonalNaive'),]),
 sprintf('<p>RandomForest 在十二種模型的測試 RMSE 排名為第 %d，RMSE %.0f 輛，MAPE %.2f%%。是否選用仍以驗證期比較為依據。隨機森林可以擬合非線性，但不擅長延伸歷史範圍外的成長趨勢；本次比較不推定其一定優於簡單模型。</p>',match('RandomForest',te$model),te$RMSE[te$model=='RandomForest'],te$MAPE[te$model=='RandomForest']),
@@ -38,11 +40,11 @@ table_html(merge(cv[cv$model %in% c('LaggedMarket','RandomForest','LaggedMarketC
 '<p>應先看驗證期 RMSE 是否下降，再以測試期觀察是否一致；這次 CPI 擴充之前已檢視過測試結果，因此仍為探索性比較，沒有為了測試成績重新調參。</p>',
 '<h2>6. 一次預測十二個月：另一種任務</h2>',table_html(fx),
 sprintf('<p>固定起點十二個月測試的事後最低 RMSE 模型為 %s。這個排序不可當成獨立驗證的長期選模結果；若要以年度規劃為目標，應另在訓練期內依十二個月預測步長做選模。LaggedMarket 與 RandomForest 的未知外部變數在這項測試中固定為訓練期最後數值，是情境假設。</p>',fx$model[1]),
-'<h2>7. 最新資料重新建模後的預測</h2><p>用所選模型及全部 70 個月重建，預測 2026-11 至 2027-10。這是以 2026-10 為起點；執行時 2026-11 雖已經過，但檔案沒有該月實際值。區間（若模型提供）是模型假設下的 80% 與 95% 預測區間，未含資料來源與制度變化的不確定性。</p>',table_html(future),img('results/future_forecast.png'),
+'<h2>7. 最新資料重新建模後的預測</h2><p>用所選模型及全部 70 個月重建，預測 2026-11 至 2027-10。這是以 2026-10 為起點；執行時 2026-11 雖已經過，但檔案沒有該月實際值。區間（若模型提供）是模型假設下的 80% 與 95% 預測區間，未含資料來源與制度變化的不確定性。</p>',table_html(future),img('results/figures/future_forecast.png'),
 '<h2>8. 限制與下一步</h2><ul><li>這次驗證了檔案計算，尚未逐項核對 Hyundai、FRED 等原始發布數據；2025-10 補值的來源與方法也需要組員確認。</li><li>樣本只有約六年，測試期只有十二個月；排名不代表其他時期或其他預測步長一定勝出。</li><li>外部變數即使用兩個月落後，仍可能有修訂值與發布延遲；沒有歷史資料版本，無法保證完全符合當時可取得資訊。</li><li>先前 EDA 已看過完整期間，且加入隨機森林前已查看過原九種模型的測試結果；雖然此次未以測試結果調參，仍屬重用測試期的探索性延伸。新的獨立證據需要新增月份或另一份未見資料。</li><li>較合理的下一步是補入 2026-11 最新銷量並持續記錄真正未見月份的預測誤差，再考慮價格、促銷、庫存與競品資料。</li></ul>',
 '<h2>9. 如何重跑與交給組員</h2><p>解壓縮完整分析包，在 RStudio 開啟 HyundaiTusconStudy.Rproj，先安裝 README_FORECAST 列出的套件，再執行 <code>source("run_models.R")</code>。建立報告執行 <code>source("make_report.R")</code>。也可在終端執行 <code>Rscript run_models.R</code>。原始預測、誤差表、模型 RDS、執行紀錄與環境版本均保留在 results/。本次貢獻的版本紀錄請見 Git 分支提交歷史。</p>',
 '<p class="note">資料與原始 EDA：<a href="https://github.com/LeoJeon/HyundaiTusconStudy">LeoJeon/HyundaiTusconStudy</a>。模型擴充與本報告為本次新增分析；應先檢查原專案授權再對外散布原始檔案。</p></html>')
 writeLines(h,'Tucson_Model_Report.html',useBytes=TRUE)
 write.csv(data.frame(file=names(tools::md5sum(c('eda/EDA.qmd','eda/tucson_us_monthly.csv'))),
            md5=unname(tools::md5sum(c('eda/EDA.qmd','eda/tucson_us_monthly.csv')))),
-          'results/source_checksums.csv',row.names=FALSE)
+          'results/diagnostics/source_checksums.csv',row.names=FALSE)

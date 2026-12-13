@@ -7,7 +7,8 @@ library(forecast)
 library(ggplot2)
 if(!requireNamespace('randomForest',quietly=TRUE))
   stop('Install randomForest first: install.packages("randomForest")')
-dir.create('results', showWarnings=FALSE)
+for (d in c('tables/details','forecasts','figures','models','diagnostics'))
+  dir.create(file.path('results',d), recursive=TRUE, showWarnings=FALSE)
 set.seed(20261213)
 df <- read.csv('eda/tucson_us_monthly.csv')
 df$date <- as.Date(df$date)
@@ -97,7 +98,7 @@ metrics <- function(p) {
 cv <- evaluate_origins(36:57,'validation')
 cv_score <- metrics(cv)
 winner <- cv_score$model[1]
-writeLines(winner,'results/selected_model.txt')
+writeLines(winner,'results/models/selected_model.txt')
 test <- evaluate_origins(58:69,'test')
 test_score <- metrics(test)
 stopifnot(nrow(cv)==22*length(models),nrow(test)==12*length(models),
@@ -111,7 +112,7 @@ fixed <- do.call(rbind,lapply(models,function(m){
 fixed_score <- metrics(fixed)
 stopifnot(nrow(fixed)==12*length(models),all(is.finite(fixed$prediction)))
 for(nm in c('cv','cv_score','test','test_score','fixed','fixed_score'))
-  write.csv(get(nm),paste0('results/',nm,'.csv'),row.names=FALSE)
+  write.csv(get(nm),file.path('results',if(nm %in% c('cv','test','fixed')) 'tables/details' else 'tables',paste0(nm,'.csv')),row.names=FALSE)
 final_fit <- safe_predict(winner,df,12)
 future <- data.frame(date=seq(tail(df$date,1),by='month',length.out=13)[-1],
                      prediction=as.numeric(final_fit$mean))
@@ -119,34 +120,34 @@ if(!is.null(final_fit$lower)) {
   future$lower80<-as.numeric(final_fit$lower[,1]);future$upper80<-as.numeric(final_fit$upper[,1])
   future$lower95<-as.numeric(final_fit$lower[,2]);future$upper95<-as.numeric(final_fit$upper[,2])
 }
-write.csv(future,'results/future_forecast.csv',row.names=FALSE)
-saveRDS(final_fit,'results/selected_model.rds')
+write.csv(future,'results/forecasts/future_forecast.csv',row.names=FALSE)
+saveRDS(final_fit,'results/models/selected_model.rds')
 rf_fit <- safe_predict('RandomForest',df,12)
-saveRDS(rf_fit$model,'results/random_forest_model.rds')
+saveRDS(rf_fit$model,'results/models/random_forest_model.rds')
 write.csv(data.frame(date=future$date,prediction=as.numeric(rf_fit$mean)),
-          'results/random_forest_future.csv',row.names=FALSE)
-capture.output(rf_fit$model,file='results/random_forest_details.txt')
+          'results/forecasts/random_forest_future.csv',row.names=FALSE)
+capture.output(rf_fit$model,file='results/models/random_forest_details.txt')
 for(m in c('LaggedMarketCPI','RandomForestCPI')) {
   cf <- safe_predict(m,df,12)
-  saveRDS(cf$model,paste0('results/',m,'_model.rds'))
+  saveRDS(cf$model,paste0('results/models/',m,'_model.rds'))
   write.csv(data.frame(date=future$date,prediction=as.numeric(cf$mean)),
-            paste0('results/',m,'_future.csv'),row.names=FALSE)
+            paste0('results/forecasts/',m,'_future.csv'),row.names=FALSE)
 }
-writeLines(unique(warnings_log),'results/warnings.txt')
-capture.output(sessionInfo(),file='results/sessionInfo.txt')
-capture.output(final_fit$model,file='results/model_details.txt')
+writeLines(unique(warnings_log),'results/diagnostics/warnings.txt')
+capture.output(sessionInfo(),file='results/diagnostics/sessionInfo.txt')
+capture.output(final_fit$model,file='results/models/model_details.txt')
 print(cv_score); print(test_score); print(fixed_score); print(future)
 theme_set(theme_minimal(base_size=12))
 p <- ggplot(test,aes(date,prediction,colour=model))+geom_line()+
   geom_line(data=df[59:70,],aes(date,tucson_sales),inherit.aes=FALSE,linewidth=1.1,colour='black')+
   labs(title='One-month-ahead test forecasts',subtitle='Black = actual; every model uses the same information cutoff',y='Vehicles',x=NULL)
-ggsave('results/test_comparison.png',p,width=11,height=6,dpi=150)
+ggsave('results/figures/test_comparison.png',p,width=11,height=6,dpi=150)
 p <- ggplot(test_score,aes(reorder(model,RMSE),RMSE))+geom_col(fill='#167d9a')+
   coord_flip()+labs(title='Test RMSE (lower is better)',x=NULL,y='Vehicles')
-ggsave('results/model_errors.png',p,width=9,height=5,dpi=150)
+ggsave('results/figures/model_errors.png',p,width=9,height=5,dpi=150)
 p <- ggplot(df,aes(date,tucson_sales))+geom_line(colour='#334155')+
   geom_line(data=future,aes(date,prediction),colour='#d65f26',linewidth=1)+
   labs(title=paste('12-month forecast:',winner),subtitle='Forecast origin: October 2026; no November/December actuals in supplied data',x=NULL,y='Vehicles')
 if('lower95'%in%names(future)) p<-p+geom_ribbon(data=future,aes(x=date,y=NULL,ymin=lower95,ymax=upper95),inherit.aes=FALSE,fill='#d65f26',alpha=.15)
-ggsave('results/future_forecast.png',p,width=10,height=5,dpi=150)
+ggsave('results/figures/future_forecast.png',p,width=10,height=5,dpi=150)
 cat('SELECTED:',winner,'\n')

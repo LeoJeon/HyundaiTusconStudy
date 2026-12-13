@@ -1,8 +1,10 @@
 # Open HyundaiTusconStudy.Rproj first, then source this file in RStudio.
 # Executes actual analyses; records execution context and stops on failure.
 local({
-  dir.create("results", showWarnings = FALSE)
-  log_file <- file("results/run_RStudio.log", open = "wt")
+  for (d in c('tables/details','forecasts','figures','models','diagnostics'))
+    dir.create(file.path('results',d), recursive=TRUE, showWarnings=FALSE)
+  log_name <- if(Sys.getenv("RSTUDIO")=="1") "run_RStudio.log" else "run_Rscript.log"
+  log_file <- file(file.path("results/diagnostics",log_name), open = "wt")
   sink(log_file, split = TRUE)
   on.exit({sink(); close(log_file)}, add = TRUE)
   cat("Started:", format(Sys.time(), tz = "Asia/Taipei"), "Asia/Taipei\n")

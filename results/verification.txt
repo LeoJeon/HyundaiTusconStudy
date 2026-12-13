@@ -1,5 +1,0 @@
-PASS: cv counts, dates, finite values, metric recomputation, original-ten predictions unchanged.
-PASS: test counts, dates, finite values, metric recomputation, original-ten predictions unchanged.
-PASS: fixed counts, dates, finite values, metric recomputation, original-ten predictions unchanged.
-PASS: validation/test periods do not overlap; origins precede target dates.
-PASS: saved forest has expected type, tree count and mtry.

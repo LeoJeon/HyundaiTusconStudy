@@ -4,8 +4,8 @@ local({
   sizes <- c(cv=22L,test=12L,fixed=12L)
   notes <- character()
   for(phase in names(sizes)) {
-    p <- read.csv(paste0('results/',phase,'.csv'))
-    s <- read.csv(paste0('results/',phase,'_score.csv'))
+    p <- read.csv(paste0('results/tables/details/',phase,'.csv'))
+    s <- read.csv(paste0('results/tables/',phase,'_score.csv'))
     stopifnot(nrow(p)==sizes[[phase]]*12L, length(unique(p$model))==12L,
               all(table(p$model)==sizes[[phase]]), !anyDuplicated(p[c('model','date')]),
               all(is.finite(p$prediction)),
@@ -16,19 +16,19 @@ local({
       reported <- unlist(s[s$model==m,c('RMSE','MAE','MAPE','Bias')],use.names=FALSE)
       stopifnot(max(abs(expected-reported))<1e-7)
     }
-    # Regression check: all predictions of the original ten models must remain unchanged.
-    old <- read.csv(text=system2('git',c('show',paste0('4cb87ff:results/',phase,'.csv')),
+    # Regression check: all predictions of the original twelve models must remain unchanged.
+    old <- read.csv(text=system2('git',c('show',paste0('3e75792:results/',phase,'.csv')),
                                 stdout=TRUE))
     joined <- merge(old,p,by=c('model','date'),suffixes=c('_old','_new'))
     stopifnot(nrow(joined)==nrow(old),
               max(abs(joined$prediction_old-joined$prediction_new))<1e-7)
-    notes <- c(notes,paste('PASS:',phase,'counts, dates, finite values, metric recomputation, original-ten predictions unchanged.'))
+    notes <- c(notes,paste('PASS:',phase,'counts, dates, finite values, metric recomputation, original-twelve predictions unchanged.'))
   }
-  cv <- read.csv('results/cv.csv'); te <- read.csv('results/test.csv')
+  cv <- read.csv('results/tables/details/cv.csv'); te <- read.csv('results/tables/details/test.csv')
   stopifnot(max(cv$date)<min(te$date),all(cv$origin<cv$date),all(te$origin<te$date))
   notes <- c(notes,'PASS: validation/test periods do not overlap; origins precede target dates.')
-  forest <- readRDS('results/random_forest_model.rds')
+  forest <- readRDS('results/models/random_forest_model.rds')
   stopifnot(inherits(forest,'randomForest'),forest$ntree==500,forest$mtry==2)
   notes <- c(notes,'PASS: saved forest has expected type, tree count and mtry.')
-  writeLines(notes,'results/verification.txt'); cat(paste(notes,collapse='\n'),'\n')
+  writeLines(notes,'results/diagnostics/verification.txt'); cat(paste(notes,collapse='\n'),'\n')
 })

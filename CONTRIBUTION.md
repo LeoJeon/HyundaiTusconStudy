@@ -21,7 +21,7 @@ Open `HyundaiTusconStudy.Rproj` in RStudio and run:
 source("run_in_rstudio.R")
 ```
 
-`results/run_RStudio.log` records the real start/completion times, working directory and `RSTUDIO=1` context. `results/sessionInfo.txt` records the actual R environment. Prediction-level CSV files allow recomputing every reported error metric. Source checksums identify the input files.
+`results/diagnostics/run_RStudio.log` records the real start/completion times, working directory and `RSTUDIO=1` context. `results/diagnostics/sessionInfo.txt` records the actual R environment. Prediction-level CSV files allow recomputing every reported error metric. Source checksums identify the input files.
 
 The source and execution results are committed as separate changes because they represent implementation and actual execution. Dates are the actual dates of this work.
 

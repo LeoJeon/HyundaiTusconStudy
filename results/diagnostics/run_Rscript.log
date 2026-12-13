@@ -1,0 +1,397 @@
+Started: 2026-12-13 21:26:08 Asia/Taipei
+Working directory: /Users/roger0857/Documents/Codex/2026-12-13/new-chat/HyundaiTusconStudy 
+RStudio:  
+Developed with ChatGPT/Codex assistance.
+
+> library(tidyverse)
+
+> library(car)
+
+> library(scales)
+
+> library(knitr)
+
+> library(forecast)
+
+> theme_set(theme_minimal(base_size = 12))
+
+> data_path <- "tucson_us_monthly.csv"
+
+> df <- read.csv(data_path)
+
+> df$date <- as.Date(df$date)
+
+> dim(df)
+[1] 70 19
+
+> str(df)
+'data.frame':	70 obs. of  19 variables:
+ $ date                    : Date, format: "2021-01-01" "2021-02-01" ...
+ $ year                    : int  2021 2021 2021 2021 2021 2021 2021 2021 2021 2021 ...
+ $ month                   : int  1 2 3 4 5 6 7 8 9 10 ...
+ $ tucson_sales            : int  7980 9423 15744 16901 18848 14621 11483 11151 9896 9735 ...
+ $ tucson_share_of_hmc     : num  0.173 0.186 0.201 0.209 0.201 ...
+ $ tucson_share_of_industry: num  0.00719 0.00788 0.00981 0.01118 0.01188 ...
+ $ hmc_sales_total         : int  46208 50735 78409 80817 93745 76519 73680 61175 58667 62061 ...
+ $ us_industry_sales       : int  1109578 1196008 1605115 1512216 1586809 1300930 1291881 1095521 1007486 1055344 ...
+ $ us_lv_production_saar   : num  10.44 9.06 9.4 8.37 8.64 ...
+ $ us_ip_motor_vehicles    : num  98 88.6 89.9 83.6 85.7 ...
+ $ cpi                     : num  263 264 265 267 268 ...
+ $ krw_per_usd             : num  1098 1112 1130 1118 1124 ...
+ $ fed_funds_rate          : num  0.09 0.08 0.07 0.07 0.06 0.08 0.1 0.09 0.08 0.08 ...
+ $ treasury_10y            : num  1.08 1.26 1.61 1.64 1.62 1.52 1.32 1.28 1.37 1.58 ...
+ $ unemployment_rate       : num  6.4 6.2 6.1 6.1 5.8 5.9 5.4 5.1 4.7 4.5 ...
+ $ consumer_sentiment      : num  79 76.8 84.9 88.3 82.9 85.5 81.2 70.3 72.8 71.7 ...
+ $ gas_price               : num  2.33 2.5 2.79 2.84 2.97 ...
+ $ cpi_yoy                 : num  1.37 1.67 2.67 4.13 4.92 ...
+ $ imputed_2025_10         : int  0 0 0 0 0 0 0 0 0 0 ...
+
+> y_var <- "tucson_sales"
+
+> x_vars <- c("us_industry_sales", "us_lv_production_saar", 
++     "us_ip_motor_vehicles", "cpi", "cpi_yoy", "krw_per_usd", 
++     "fed_funds_rate", "treasury_10y", "unemployment_rate", "consumer_sentiment", 
++     "gas_price")
+
+> x_labels <- c(us_industry_sales = "US industry sales", 
++     us_lv_production_saar = "LV production (SAAR, mn)", us_ip_motor_vehicles = "Motor vehicle IP index", 
++     cpi = "CPI", cpi_yoy = "CPI YoY (%)", krw_per_usd = "KRW per USD", 
++     fed_funds_rate = "Fed funds rate (%)", treasury_10y = "10-yr Treasury yield (%)", 
++     unemployment_rate = "Unemployment rate (%)", consumer_sentiment = "Consumer sentiment", 
++     gas_price = "Gas price (USD/gal)")
+
+> colSums(is.na(df[, c(y_var, x_vars)]))
+         tucson_sales     us_industry_sales us_lv_production_saar 
+                    0                     0                     0 
+ us_ip_motor_vehicles                   cpi               cpi_yoy 
+                    0                     0                     0 
+          krw_per_usd        fed_funds_rate          treasury_10y 
+                    0                     0                     0 
+    unemployment_rate    consumer_sentiment             gas_price 
+                    0                     0                     0 
+
+> expected <- seq(as.Date("2021-01-01"), as.Date("2026-10-01"), 
++     by = "month")
+
+> all(expected %in% df$date)
+[1] TRUE
+
+> any(duplicated(df$date))
+[1] FALSE
+
+> df %>% filter(imputed_2025_10 == 1) %>% select(date, 
++     cpi, unemployment_rate)
+        date     cpi unemployment_rate
+1 2025-10-01 324.654              4.45
+
+> df %>% select(all_of(c(y_var, x_vars))) %>% pivot_longer(everything(), 
++     names_to = "variable") %>% group_by(variable) %>% summarise(mean = mean(value), 
++     sd = sd(value), min = min(value), median = median(value), 
++     max = max(value), cv = sd/mean) %>% mutate(variable = factor(variable, 
++     levels = c(y_var, x_vars))) %>% arrange(variable) %>% kable(digits = 2)
+
+
+|variable              |       mean|        sd|        min|     median|        max|   cv|
+|:---------------------|----------:|---------:|----------:|----------:|----------:|----:|
+|tucson_sales          |   16796.17|   3770.01|    7980.00|   16604.00|   23762.00| 0.22|
+|us_industry_sales     | 1290130.40| 150862.25| 1007468.00| 1295279.00| 1605115.00| 0.12|
+|us_lv_production_saar |       9.91|      0.75|       7.40|      10.09|      11.14| 0.08|
+|us_ip_motor_vehicles  |      98.40|      6.24|      80.73|      99.13|     110.39| 0.06|
+|cpi                   |     305.35|     20.41|     262.69|     308.44|     337.48| 0.07|
+|cpi_yoy               |       4.34|      2.05|       1.37|       3.36|       8.98| 0.47|
+|krw_per_usd           |    1325.92|    109.86|    1098.24|    1332.96|    1529.46| 0.08|
+|fed_funds_rate        |       3.29|      1.98|       0.06|       3.98|       5.33| 0.60|
+|treasury_10y          |       3.54|      1.15|       1.08|       4.06|       5.13| 0.33|
+|unemployment_rate     |       4.19|      0.70|       3.40|       4.10|       6.40| 0.17|
+|consumer_sentiment    |      64.26|     10.27|      44.80|      64.00|      88.30| 0.16|
+|gas_price             |       3.58|      0.52|       2.33|       3.47|       5.06| 0.14|
+
+> ggplot(df, aes(date, tucson_sales)) + geom_line() + 
++     geom_smooth(method = "loess", se = FALSE) + scale_y_continuous(labels = comma) + 
++     labs(title = "Tucson US monthly sales, Jan 2021 to Oct 2026", 
++         subtitle = "Blue line: LOESS trend", x = "Month", y = "Units sold")
+
+> df %>% group_by(year) %>% summarise(months = n(), 
++     total = sum(tucson_sales), monthly_avg = mean(tucson_sales)) %>% 
++     kable(digits = 0)
+
+
+| year| months|  total| monthly_avg|
+|----:|------:|------:|-----------:|
+| 2021|     12| 150949|       12579|
+| 2022|     12| 175307|       14609|
+| 2023|     12| 209624|       17469|
+| 2024|     12| 206126|       17177|
+| 2025|     12| 234230|       19519|
+| 2026|     10| 199496|       19950|
+
+> ggplot(df, aes(tucson_sales)) + geom_histogram(bins = 15) + 
++     scale_x_continuous(labels = comma) + labs(title = "Distribution of Tucson monthly sales", 
++     x = "Monthly units sold", y = "Number of months")
+
+> skew <- function(x) mean((x - mean(x))^3)/sd(x)^3
+
+> skew(df$tucson_sales)
+[1] -0.1107717
+
+> shapiro.test(df$tucson_sales)
+
+	Shapiro-Wilk normality test
+
+data:  df$tucson_sales
+W = 0.98633, p-value = 0.6464
+
+
+> tucson_ts <- ts(df$tucson_sales, start = c(2021, 1), 
++     frequency = 12)
+
+> ggsubseriesplot(tucson_ts) + scale_y_continuous(labels = comma) + 
++     labs(title = "Tucson sales by calendar month", subtitle = "Horizontal line: mean for that month", 
++         x = "Month", y = "Units sold")
+
+> ggseasonplot(tucson_ts, year.labels = TRUE) + scale_y_continuous(labels = comma) + 
++     labs(title = "Same month, different years", x = "Month", 
++         y = "Units sold", colour = "Year")
+
+> summary(aov(tucson_sales ~ factor(month), data = df))
+              Df    Sum Sq  Mean Sq F value Pr(>F)  
+factor(month) 11 261922340 23811122   1.921 0.0549 .
+Residuals     58 718773422 12392645                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+> y_stl <- stl(tucson_ts, s.window = "periodic")
+
+> autoplot(y_stl) + labs(title = "STL decomposition of Tucson monthly sales", 
++     subtitle = "Top to bottom: data, trend, seasonal, remainder", 
++     x = "Year", y = "Units sold")
+
+> round(y_stl$time.series[1:12, "seasonal"])
+ [1] -4159 -2191  2602  1614  1330  -661 -1082  -151  -662  -438  1808  1990
+
+> q <- quantile(df$tucson_sales, c(0.25, 0.75))
+
+> iqr <- diff(q)
+
+> df %>% filter(tucson_sales < q[1] - 1.5 * iqr | tucson_sales > 
++     q[2] + 1.5 * iqr) %>% select(date, tucson_sales)
+[1] date         tucson_sales
+<0 rows> (or 0-length row.names)
+
+> ggAcf(tucson_ts, lag.max = 24) + labs(title = "Autocorrelation of Tucson monthly sales (ACF)", 
++     x = "Lag (months)", y = "Autocorrelation")
+
+> df %>% select(date, all_of(x_vars)) %>% pivot_longer(-date) %>% 
++     ggplot(aes(date, value)) + geom_line() + facet_wrap(~name, 
++     scales = "free_y", ncol = 3, labeller = as_labeller(x_labels)) + 
++     labs(title = "Candidate X over time", subtitle = "Each panel has its own y-axis", 
++         x = "Month", y = "Value (own units)")
+
+> df %>% select(all_of(c(y_var, x_vars))) %>% pivot_longer(-all_of(y_var), 
++     values_to = "x") %>% ggplot(aes(x, .data[[y_var]])) + geom_point() + 
++     geom_smooth(method = "lm", se = FALSE, colour = "red") + 
++     geom_smooth(method = "loess", se = FALSE) + scale_y_continuous(labels = comma) + 
++     facet_wrap(~name, scales = "free_x", ncol = 3, labeller = as_labeller(x_labels)) + 
++     labs(title = "Tucson monthly sales against each candidate X", 
++         subtitle = "Red: linear fit; blue: LOESS", x = "X value (own units)", 
++         y = "Tucson monthly sales (units)")
+
+> cor_y <- tibble(variable = x_vars, pearson = sapply(x_vars, 
++     function(v) cor(df[[y_var]], df[[v]])), spearman = sapply(x_vars, 
++     function(v) cor(df[[y_var]], df[[v]], method = "spearman")), 
++     p_value = sapply(x_vars, function(v) cor.test(df[[y_var]], 
++         df[[v]])$p.value)) %>% arrange(desc(abs(pearson)))
+
+> kable(cor_y, digits = 3)
+
+
+|variable              | pearson| spearman| p_value|
+|:---------------------|-------:|--------:|-------:|
+|us_industry_sales     |   0.707|    0.741|   0.000|
+|cpi                   |   0.703|    0.696|   0.000|
+|krw_per_usd           |   0.658|    0.614|   0.000|
+|treasury_10y          |   0.656|    0.592|   0.000|
+|fed_funds_rate        |   0.548|    0.372|   0.000|
+|consumer_sentiment    |  -0.477|   -0.448|   0.000|
+|us_lv_production_saar |   0.420|    0.401|   0.000|
+|cpi_yoy               |  -0.411|   -0.405|   0.000|
+|us_ip_motor_vehicles  |   0.282|    0.192|   0.018|
+|unemployment_rate     |  -0.191|    0.097|   0.113|
+|gas_price             |   0.178|    0.062|   0.141|
+
+> corrplot(cor(df[, c(y_var, x_vars)]), method = "color", 
++     type = "upper", addCoef.col = "black", number.cex = 0.6, 
++     tl.col = "black", tl.cex = 0.7, col = COL2("RdBu", 200), 
++     diag = FALSE, title = "Correlation matrix: Tucson sales and candidate X", 
++     mar = c(0, 0, 2, 0))
+
+> df$t <- seq_len(nrow(df))
+
+> detrend <- function(v) resid(lm(df[[v]] ~ df$t))
+
+> cor_dt <- tibble(variable = x_vars, raw = sapply(x_vars, 
++     function(v) cor(df[[y_var]], df[[v]])), detrended = sapply(x_vars, 
++     function(v) cor(detrend(y_var), detrend(v))), cor_with_t = sapply(x_vars, 
++     function(v) cor(df[[v]], df$t))) %>% arrange(desc(abs(raw)))
+
+> kable(cor_dt, digits = 3)
+
+
+|variable              |    raw| detrended| cor_with_t|
+|:---------------------|------:|---------:|----------:|
+|us_industry_sales     |  0.707|     0.673|      0.375|
+|cpi                   |  0.703|     0.091|      0.980|
+|krw_per_usd           |  0.658|     0.099|      0.888|
+|treasury_10y          |  0.656|     0.136|      0.863|
+|fed_funds_rate        |  0.548|     0.139|      0.675|
+|consumer_sentiment    | -0.477|    -0.075|     -0.617|
+|us_lv_production_saar |  0.420|     0.080|      0.529|
+|cpi_yoy               | -0.411|    -0.032|     -0.557|
+|us_ip_motor_vehicles  |  0.282|     0.084|      0.320|
+|unemployment_rate     | -0.191|     0.003|     -0.274|
+|gas_price             |  0.178|     0.057|      0.196|
+
+> cor(df[[y_var]], df$t)
+[1] 0.7039894
+
+> x_cor <- cor(df[, x_vars])
+
+> x_cor[lower.tri(x_cor, diag = TRUE)] <- NA
+
+> as.data.frame(as.table(x_cor)) %>% filter(!is.na(Freq), 
++     abs(Freq) > 0.8) %>% arrange(desc(abs(Freq))) %>% kable(digits = 3)
+
+
+|Var1                  |Var2                 |  Freq|
+|:---------------------|:--------------------|-----:|
+|cpi                   |treasury_10y         | 0.928|
+|cpi                   |krw_per_usd          | 0.920|
+|us_lv_production_saar |us_ip_motor_vehicles | 0.902|
+|fed_funds_rate        |treasury_10y         | 0.891|
+|krw_per_usd           |treasury_10y         | 0.873|
+
+> lm_full <- lm(reformulate(x_vars, response = y_var), 
++     data = df)
+
+> sort(vif(lm_full), decreasing = TRUE)
+ us_ip_motor_vehicles us_lv_production_saar                   cpi 
+            64.566128             43.265958             36.815117 
+         treasury_10y        fed_funds_rate     unemployment_rate 
+            26.404714             20.872185             14.189379 
+              cpi_yoy           krw_per_usd    consumer_sentiment 
+            11.205765              8.057400              5.273251 
+            gas_price     us_industry_sales 
+             3.775086              1.743100 
+
+> map_dfr(x_vars, function(v) map_dfr(0:3, function(k) tibble(variable = v, 
++     lag = k, r = cor(df[[y_var]], dplyr::lag(df[[v]], k), use = "complete.obs")))) %>% 
++     pivot_wider(names_from = lag, values_from = r, names_prefix = "lag_") %>% 
++     kable(digits = 3)
+
+
+|variable              |  lag_0|  lag_1|  lag_2|  lag_3|
+|:---------------------|------:|------:|------:|------:|
+|us_industry_sales     |  0.707|  0.319|  0.198|  0.251|
+|us_lv_production_saar |  0.420|  0.360|  0.458|  0.479|
+|us_ip_motor_vehicles  |  0.282|  0.234|  0.299|  0.330|
+|cpi                   |  0.703|  0.680|  0.658|  0.670|
+|cpi_yoy               | -0.411| -0.456| -0.486| -0.459|
+|krw_per_usd           |  0.658|  0.659|  0.629|  0.623|
+|fed_funds_rate        |  0.548|  0.539|  0.529|  0.547|
+|treasury_10y          |  0.656|  0.650|  0.608|  0.596|
+|unemployment_rate     | -0.191| -0.152| -0.155| -0.222|
+|consumer_sentiment    | -0.477| -0.413| -0.320| -0.389|
+|gas_price             |  0.178|  0.096| -0.021| -0.038|
+validation origin 36 
+validation origin 37 
+validation origin 38 
+validation origin 39 
+validation origin 40 
+validation origin 41 
+validation origin 42 
+validation origin 43 
+validation origin 44 
+validation origin 45 
+validation origin 46 
+validation origin 47 
+validation origin 48 
+validation origin 49 
+validation origin 50 
+validation origin 51 
+validation origin 52 
+validation origin 53 
+validation origin 54 
+validation origin 55 
+validation origin 56 
+validation origin 57 
+test origin 58 
+test origin 59 
+test origin 60 
+test origin 61 
+test origin 62 
+test origin 63 
+test origin 64 
+test origin 65 
+test origin 66 
+test origin 67 
+test origin 68 
+test origin 69 
+             model  n     RMSE      MAE     MAPE        Bias
+11         STL_ETS 22 2800.733 2131.304 12.20622 -244.661860
+7     RandomForest 22 2809.928 2036.838 11.41611 -662.499513
+8  RandomForestCPI 22 2819.018 2080.861 11.83351 -514.303479
+12     TrendSeason 22 2849.536 2310.516 13.78740  862.229267
+9        SalesLags 22 2929.566 2278.842 13.90516  783.832894
+10   SeasonalNaive 22 3000.275 2494.318 13.71337 -863.681818
+4     LaggedMarket 22 3047.560 2487.238 14.68242  179.998263
+5  LaggedMarketCPI 22 3206.012 2566.522 15.30644  467.346713
+3              ETS 22 3257.439 2554.735 15.17009   -1.574016
+1        AutoARIMA 22 3309.749 2642.914 15.80559   99.213838
+6            Naive 22 3762.570 3042.364 18.19014 -164.181818
+2            Drift 22 3805.390 3079.724 18.50464   52.103931
+             model  n     RMSE      MAE      MAPE        Bias
+5  LaggedMarketCPI 12 1705.921 1120.748  5.617962  -120.03519
+4     LaggedMarket 12 1776.881 1226.708  6.122910  -170.73241
+9        SalesLags 12 1789.474 1287.198  6.599063    73.07577
+12     TrendSeason 12 1876.117 1435.365  7.382038   255.08110
+11         STL_ETS 12 2144.399 1674.867  8.513480    42.37351
+3              ETS 12 2147.031 1559.326  7.928630   258.04329
+1        AutoARIMA 12 2584.544 1861.861  9.864351   -89.64794
+8  RandomForestCPI 12 2719.713 2309.951 11.565605 -1009.13160
+7     RandomForest 12 2726.307 2404.564 11.840413 -1314.46311
+10   SeasonalNaive 12 3014.255 2378.000 11.636377 -1402.16667
+6            Naive 12 3578.607 2702.833 14.472505   435.66667
+2            Drift 12 3637.696 2738.118 14.712564   642.96339
+             model  n     RMSE      MAE      MAPE        Bias
+5  LaggedMarketCPI 12 1640.323 1368.416  6.709249  -690.35419
+9        SalesLags 12 1659.334 1232.977  6.333974    54.89318
+11         STL_ETS 12 1798.419 1407.966  7.266924   283.29400
+4     LaggedMarket 12 1839.142 1594.533  7.711467 -1026.57935
+12     TrendSeason 12 1849.904 1434.939  7.372508   302.76818
+1        AutoARIMA 12 2365.525 2100.002 10.638502  -696.74907
+8  RandomForestCPI 12 2827.431 2575.890 12.433445 -1674.96261
+3              ETS 12 2828.294 2394.975 12.159645  -555.11495
+10   SeasonalNaive 12 3014.255 2378.000 11.636377 -1402.16667
+7     RandomForest 12 3081.117 2784.365 13.197466 -2193.75566
+6            Naive 12 3760.831 2838.417 16.028812  2581.75000
+2            Drift 12 5199.196 4375.639 23.811245  4298.66228
+         date prediction  lower80  upper80  lower95  upper95
+1  2026-11-01   22332.36 19702.42 24962.31 18310.21 26354.52
+2  2026-12-01   22513.97 19714.04 25313.89 18231.85 26796.08
+3  2027-01-01   16365.19 13405.04 19325.35 11838.03 20892.36
+4  2027-02-01   18332.71 15220.56 21444.86 13573.09 23092.34
+5  2027-03-01   23126.22 19869.16 26383.29 18144.98 28107.47
+6  2027-04-01   22138.02 18742.23 25533.81 16944.60 27331.44
+7  2027-05-01   21854.32 18325.24 25383.40 16457.06 27251.58
+8  2027-06-01   19863.62 16206.12 23521.13 14269.95 25457.29
+9  2027-07-01   19441.76 15660.18 23223.33 13658.34 25225.18
+10 2027-08-01   20373.61 16471.91 24275.31 14406.48 26340.75
+11 2027-09-01   19861.97 15843.73 23880.21 13716.61 26007.33
+12 2027-10-01   20086.51 15955.02 24217.99 13767.94 26405.07
+SELECTED: STL_ETS 
+PASS: cv counts, dates, finite values, metric recomputation, original-twelve predictions unchanged.
+PASS: test counts, dates, finite values, metric recomputation, original-twelve predictions unchanged.
+PASS: fixed counts, dates, finite values, metric recomputation, original-twelve predictions unchanged.
+PASS: validation/test periods do not overlap; origins precede target dates.
+PASS: saved forest has expected type, tree count and mtry. 
+Completed successfully: 2026-12-13 21:26:58 Asia/Taipei
