@@ -28,3 +28,7 @@ The source and execution results are committed as separate changes because they 
 ## AI assistance
 
 This extension was developed with ChatGPT/Codex assistance and executed in the contributor's RStudio at their request. The original team's EDA and source data retain their existing Git attribution. This document does not claim independent authorship of AI-assisted code or guarantee conformance with course-specific AI rules.
+
+## Random forest extension
+
+Added RandomForest as a tenth model using the same historical features as LaggedMarket. Fixed small-sample settings before the run; retained the same chronological validation/test periods. Executed in RStudio and updated the comparison report. See Git history for actual implementation and execution commits. The already-inspected test period is explicitly treated as exploratory for this extension.

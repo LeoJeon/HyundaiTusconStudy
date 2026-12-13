@@ -1,10 +1,12 @@
 # Run from this folder: Rscript run_models.R
-# Packages: forecast, ggplot2, knitr, base64enc; original EDA also uses tidyverse/car.
+# Packages: forecast, ggplot2, randomForest, knitr, base64enc; original EDA also uses tidyverse/car.
 args <- commandArgs(trailingOnly=FALSE)
 script <- sub('^--file=', '', args[grepl('^--file=', args)])
 if(length(script)) setwd(dirname(normalizePath(script)))
 library(forecast)
 library(ggplot2)
+if(!requireNamespace('randomForest',quietly=TRUE))
+  stop('Install randomForest first: install.packages("randomForest")')
 dir.create('results', showWarnings=FALSE)
 set.seed(20261213)
 df <- read.csv('eda/tucson_us_monthly.csv')
@@ -13,7 +15,7 @@ stopifnot(nrow(df)==70, !anyNA(df), !anyDuplicated(df$date),
           identical(df$date, seq(as.Date('2021-01-01'), by='month', length.out=70)))
 df$t <- seq_len(nrow(df))
 models <- c('Naive','SeasonalNaive','Drift','ETS','AutoARIMA','TrendSeason',
-            'STL_ETS','SalesLags','LaggedMarket')
+            'STL_ETS','SalesLags','LaggedMarket','RandomForest')
 warnings_log <- character()
 predict_model <- function(name, train, h=1) {
   y <- ts(train$tucson_sales, start=c(2021,1), frequency=12)
@@ -35,7 +37,16 @@ predict_model <- function(name, train, h=1) {
   dat$month <- factor(dat$month,levels=1:12)
   f <- if(name=='SalesLags') tucson_sales~t+month+lag1+lag12 else
     tucson_sales~t+month+lag1+lag12+market2+prod2
-  fit <- lm(f,data=dat)
+  if(name=='RandomForest') {
+    # Same six predictors as LaggedMarket; no target-derived shares or current-month X.
+    # Settings fixed before this extension's run, without test-based tuning.
+    # Per-window seed also makes results independent of model evaluation order.
+    set.seed(20261213L+n)
+    fit <- randomForest::randomForest(f, data=dat[complete.cases(dat[,all.vars(f)]),],
+                ntree=500, mtry=2, nodesize=5, maxnodes=8)
+  } else {
+    fit <- lm(f,data=dat)
+  }
   ext_y <- train$tucson_sales
   # For multi-step market scenarios only, unknown market/production stay at last observation.
   market <- c(train$us_industry_sales,rep(tail(train$us_industry_sales,1),h))
@@ -107,6 +118,11 @@ if(!is.null(final_fit$lower)) {
 }
 write.csv(future,'results/future_forecast.csv',row.names=FALSE)
 saveRDS(final_fit,'results/selected_model.rds')
+rf_fit <- safe_predict('RandomForest',df,12)
+saveRDS(rf_fit$model,'results/random_forest_model.rds')
+write.csv(data.frame(date=future$date,prediction=as.numeric(rf_fit$mean)),
+          'results/random_forest_future.csv',row.names=FALSE)
+capture.output(rf_fit$model,file='results/random_forest_details.txt')
 writeLines(unique(warnings_log),'results/warnings.txt')
 capture.output(sessionInfo(),file='results/sessionInfo.txt')
 capture.output(final_fit$model,file='results/model_details.txt')

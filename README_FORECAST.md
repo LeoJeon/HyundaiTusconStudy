@@ -9,7 +9,7 @@ Downloaded 2026-12-13: eda/EDA.qmd and eda/tucson_us_monthly.csv.
 Open this folder in RStudio. Install required packages once:
 
 ```r
-install.packages(c("forecast", "ggplot2", "knitr", "base64enc"))
+install.packages(c("forecast", "ggplot2", "knitr", "base64enc", "randomForest"))
 source("run_models.R")
 ```
 
@@ -25,7 +25,7 @@ Original EDA additionally needs tidyverse, corrplot, car, scales and knitr. The 
 - Separate fixed-origin test: train through October 2025 once, predict all next 12 months without updates. This is a different forecasting task, reported separately.
 - No random split; no contemporaneous sales shares or industry totals; preprocessing and fitting occur within each origin.
 - SalesLags: trend, calendar month, sales lags 1 and 12. LaggedMarket adds industry sales and production lagged two months. Multi-step LaggedMarket assumes unknown external variables stay at last known value.
-- Nine candidate models; no test-driven tuning. AutoARIMA/ETS select internal structures on each training window only.
+- Ten candidate models; no test-driven tuning. AutoARIMA/ETS select internal structures on each training window only.
 - Final selected model is refit on all 70 observations and forecasts November 2026–October 2027. As of the run date, November 2026 has elapsed but its actual is absent; this remains an October-origin forecast.
 
 ## Limits
@@ -39,3 +39,11 @@ All raw predictions, metrics, final model, warnings, session information and cha
 Developed with ChatGPT/Codex assistance at the contributor’s request. RStudio runs and generated output are recorded separately from code changes. Commit dates reflect actual work; no historical activity was reconstructed.
 
 Open HyundaiTusconStudy.Rproj, then run `source("run_in_rstudio.R")` to reproduce the EDA, model comparison, and HTML report in RStudio.
+
+## Random forest extension
+
+RandomForest uses the same six predictors as LaggedMarket: trend, calendar month, sales lags 1 and 12, industry sales and production lagged two months. Settings are fixed at ntree=500, mtry=2, nodesize=5, maxnodes=8, with seed 20261213 + training-window length. No test-based hyperparameter search was used. The initial 36-month window leaves only 24 usable rows after lagging.
+
+Multi-step forecasts recursively use predicted sales; unknown external values stay at their last observed levels. The refitted forest and its 12-month forecasts are saved separately in results/. No prediction intervals are claimed for the forest.
+
+The original nine-model test results were already inspected before this extension, so the new comparison is exploratory reuse of the test period, not an untouched confirmatory holdout. Extra months are needed for independent verification.
